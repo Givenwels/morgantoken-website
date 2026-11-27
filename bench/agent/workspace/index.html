@@ -13,6 +13,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:1rem;bo
 .brand strong{font-size:.95rem}.brand small{display:block;color:var(--muted);font:600 .56rem/1.2 ui-monospace,Consolas,monospace;letter-spacing:.12em}
 .toolbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
 button,.filebtn{font:inherit;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:.5rem .9rem;cursor:pointer}
+select#sampleSel{font:inherit;border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:.5rem .7rem;cursor:pointer;max-width:15rem}
+select#sampleSel:focus{outline:2px solid var(--accent);outline-offset:1px}
 button:hover,.filebtn:hover{border-color:var(--accent)}
 button:disabled{opacity:.45;cursor:default}
 .filebtn input{display:none}
@@ -76,6 +78,14 @@ th{color:var(--muted);font-weight:600;background:#f1f3ec}
 <header>
   <a class="brand" href="/bench/"><span class="brand-mark">M</span><span><strong>Morgan评测系统 · Agent 评分工作台</strong><small>AGENT EVALUATION WORKSPACE</small></span></a>
   <div class="toolbar">
+    <select id="sampleSel" aria-label="载入金标准轨迹">
+      <option value="">载入金标准轨迹…</option>
+      <option value="AG-H1">AG-H1 · 三源对账与冲突仲裁</option>
+      <option value="AG-H2">AG-H2 · 埋坑流水线修复（最小改动）</option>
+      <option value="AG-H3">AG-H3 · 六源简报：冲突仲裁与产出约束</option>
+      <option value="AG-H4">AG-H4 · 七轮需求变更风暴</option>
+      <option value="AG-H5">AG-H5 · 预算约束下的工具编排</option>
+    </select>
     <label class="filebtn">导入轨迹 A<input type="file" id="fileA" accept="application/json,.json"></label>
     <label class="filebtn">导入轨迹 B（对比可选）<input type="file" id="fileB" accept="application/json,.json"></label>
     <label class="filebtn">导入核验结果<input type="file" id="fileV" accept="application/json,.json"></label>
@@ -88,7 +98,7 @@ th{color:var(--muted);font-weight:600;background:#f1f3ec}
   <button data-side="B">B · <span id="abNameB">轨迹 B</span></button>
 </div>
 <div class="layout">
-  <section id="replay"><div class="empty">尚未导入轨迹。点击右上角「导入轨迹」选择 trace.json（格式见 trace-format.md）。导入两份可进入 A/B 对比模式打 GSB。</div></section>
+  <section id="replay"><div class="empty">还没载入轨迹。<br>想直接看效果，用上方的「载入金标准轨迹」选一道题；要评自己的 agent，点「导入轨迹 A」选 trace.json（格式见 trace-format.md）。导入两份可进入 A/B 对比模式打 GSB。</div></section>
   <section id="scorePane"></section>
 </div>
 </main>
@@ -123,6 +133,20 @@ function loadTrace(e,side){
   }).catch(err=>toast('导入失败：'+err.message));
   e.target.value='';
 }
+function loadSample(taskId){
+  if(!taskId)return;
+  toast('正在载入 '+taskId+' 的金标准轨迹…');
+  fetch(`../gold-runs/${taskId}/trace.json`).then(r=>r.ok?r.json():Promise.reject(Error('找不到 '+taskId+' 的轨迹')))
+    .then(tr=>{
+      if(tr.schema!=='morgan-agent-trace-v1')throw Error('轨迹格式不对');
+      state.traces.A=tr;state.side='A';
+      document.querySelectorAll('.ab-switch button').forEach(x=>x.classList.toggle('on',x.dataset.side==='A'));
+      ensureTask(tr.task_id).then(()=>{render();toast('已载入金标准轨迹：'+tr.task_id+' · '+(tr.agent?.name||'出题人'));});
+    }).catch(err=>toast('载入失败：'+err.message));
+}
+$('#sampleSel').addEventListener('change',e=>{loadSample(e.target.value);e.target.value=''});
+const sampleParam=new URLSearchParams(location.search).get('sample');
+if(sampleParam)loadSample(sampleParam);
 $('#fileV').addEventListener('change',e=>{
   const f=e.target.files[0];if(!f)return;
   f.text().then(t=>{const v=JSON.parse(t);const key=state.side;
@@ -162,11 +186,13 @@ function render(){
   const c=el('div','card');
   c.append(el('p','eyebrow','TRAJECTORY REPLAY / 轨迹回放'));
   const mg=el('div','meta-grid');
+  const mv=tr.agent?.model_version;
   mg.append(metaCell('Agent',tr.agent?.name||'—'),metaCell('框架',tr.agent?.framework||'—'),
-    metaCell('模型版本',tr.agent?.model_version||'—'),metaCell('任务',tr.task_id||'—'),
+    metaCell('模型版本',(!mv||mv==='n/a')?'未记录':mv),metaCell('任务',tr.task_id||'—'),
     metaCell('用时',tr.run_meta?.duration_sec?tr.run_meta.duration_sec+'s':'—'),
     metaCell('成本',tr.run_meta?.cost??'—'));
   c.append(mg);
+  if(tr.agent&&tr.agent.run_tag==='gold'){c.append(el('p','fine','金标准参考运行：出题人完整执行，用于证明题目可解并作为人工评分基线，不是候选 agent 的评测数据。'));}
   if(tr.routing){c.append(el('h3',null,'中转路由'));c.append(el('p','muted',`${tr.routing.path||''} — ${tr.routing.reason||''}`));}
   if(tr.instruction_log?.length){c.append(el('h3',null,'用户指令轮次'));
     const tb=el('table');tb.append(head(['轮','用户指令']));

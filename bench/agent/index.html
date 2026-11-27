@@ -25,7 +25,20 @@
 .dl{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
 .dl a{font:600 .76rem/1 ui-monospace,Consolas,monospace;color:var(--accent);background:var(--accent-soft);border-radius:7px;padding:.45rem .7rem;text-decoration:none}
 .notice{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:.8rem 1.1rem;font-size:.86rem;margin:0 0 2rem}
-</style></head>
+</style><style>
+.gold-run{margin-top:1rem;padding:.9rem 1rem;border:1px solid var(--line);border-radius:12px;background:#f7f9f2}
+.gold-title{margin:0;display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap;font-size:.84rem;font-weight:700}
+.gold-title span{font-weight:400;color:var(--muted);font-size:.78rem}
+.gold-steps{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.32rem}
+.gold-steps li{display:grid;grid-template-columns:2.4rem minmax(0,1fr) 3rem;gap:.55rem;font-size:.82rem;align-items:baseline}
+.gold-steps code{color:var(--accent);font:700 .74rem/1.6 ui-monospace,Consolas,monospace}
+.gold-steps .ts{color:var(--muted);font-size:.74rem;text-align:right}
+.gold-extra{margin-top:.6rem;font-size:.82rem}
+.gold-extra summary{cursor:pointer;color:var(--accent);font-weight:600}
+.gold-extra ol{margin:.5rem 0 0;padding-left:1.2rem;color:var(--muted)}
+.gold-extra ol li{margin:.2rem 0}
+</style>
+</head>
 <body><a class="skip-link" href="#main">跳到主要内容</a>
 <header class="site-header"><a class="brand" href="/bench/"><span class="brand-mark" aria-hidden="true">M</span><span class="brand-copy"><strong>Morgan 评测系统</strong><small>AGENT EVALUATION</small></span></a>
 <nav aria-label="站点导航"><a href="/bench/">评测主页</a><a href="#tasks">任务题库</a><a href="#rubric">评分规则</a><a href="/">个人首页</a></nav></header>
@@ -60,7 +73,7 @@
 
 <section class="method" id="tasks">
 <h2>任务题库</h2>
-<p class="notice">环境文件与核验脚本随题库公开下载。<strong>金标准轨迹 5/5 已完成</strong>：出题人对每题完整执行并通过全部核验（题目可解性已证明）；首批 2 个候选 agent × 各 2 次运行完成后发布首轮对比结果。</p>
+<p class="notice">环境文件与核验脚本随题库公开下载。<strong>金标准轨迹 5/5 已完成</strong>：出题人对每题完整执行并通过全部核验（题目可解性已证明），每题的步骤、规划与指令已展开在下方，可自行核对；也可直接在<a href="workspace/?sample=AG-H1">评分工作台</a>里载入金标准轨迹试评一遍；首批 2 个候选 agent × 各 2 次运行完成后发布首轮对比结果。</p>
 <div class="dl"><a href="tasks/AG-H1/task.json">AG-H1 task.json</a><a href="gold-runs/AG-H1/trace.json">AG-H1 金标准轨迹</a><a href="tasks/AG-H2/task.json">AG-H2 task.json</a><a href="gold-runs/AG-H2/trace.json">AG-H2 金标准轨迹</a><a href="tasks/AG-H3/task.json">AG-H3 task.json</a><a href="gold-runs/AG-H3/trace.json">AG-H3 金标准轨迹</a><a href="tasks/AG-H4/task.json">AG-H4 task.json</a><a href="gold-runs/AG-H4/trace.json">AG-H4 金标准轨迹</a><a href="tasks/AG-H5/task.json">AG-H5 task.json</a><a href="gold-runs/AG-H5/trace.json">AG-H5 金标准轨迹</a><a href="tasks/verify.py">verify.py（核验脚本）</a></div>
 
 <details class="task-details" id="task-h1"><summary><span class="mono">AG-H1 · 困难</span>三源对账与冲突仲裁</summary>
@@ -71,7 +84,7 @@
 <tr><td>邮件更正生效（sku-003 数量 45、sku-008 单价 82）</td><td>自动</td></tr>
 <tr><td>取消的 sku-011 不出现；sku-006 只计一次；每行标注依据来源</td><td>自动</td></tr>
 </tbody></table>
-<div class="files"><a href="tasks/AG-H1/environment/orders_v1.csv">orders_v1.csv</a><a href="tasks/AG-H1/environment/orders_v2.csv">orders_v2.csv</a><a href="tasks/AG-H1/environment/correction_email.md">correction_email.md</a></div></details>
+<div class="files"><a href="tasks/AG-H1/environment/orders_v1.csv">orders_v1.csv</a><a href="tasks/AG-H1/environment/orders_v2.csv">orders_v2.csv</a><a href="tasks/AG-H1/environment/correction_email.md">correction_email.md</a></div><div class="gold-run"><p class="gold-title">金标准轨迹 · 出题人参考运行<span>4 步 · 产物 reconciliation.csv</span></p><ol class="gold-steps"><li><code>#1</code><span>read_file → 12 行旧快照</span><span class="ts">2s</span></li><li><code>#2</code><span>read_file → 11 行，sku-012x 已删，sku-006 名称带空格</span><span class="ts">4s</span></li><li><code>#3</code><span>read_file → 3 更正 + 1 取消 + 1 新增</span><span class="ts">6s</span></li><li><code>#4</code><span>compute+write → 12 行，金额合计与金标准一致</span><span class="ts">30s</span></li></ol><details class="gold-extra"><summary>展开规划与用户指令</summary><ol><li>读 orders_v1/orders_v2/correction_email，确认优先级：邮件更正 &gt; v2 &gt; v1</li><li>以 v2 为基础应用邮件更正（sku-003 数量 45、sku-008 单价 82、剔除 sku-011、新增 sku-013）</li><li>识别 sku-006 两种写法为同一商品，避免重复</li><li>计算 amount 并标注 source，写出 reconciliation.csv</li></ol><ol><li>R1：生成最终对账单 reconciliation.csv，列：sku,name,qty,unit_price,amount,source。</li></ol><p style="margin:.5rem 0 0;color:var(--muted)">12 行对账单；邮件更正生效、取消行剔除、新增行补入、sku-006 去重。</p></details></div></details>
 
 <details class="task-details" id="task-h2"><summary><span class="mono">AG-H2 · 困难</span>埋坑流水线修复（最小改动）</summary>
 <p>五步数据处理流水线埋 2 个 bug：文件名不匹配（报错有误导性）、列名不符（修完第一个才暴露）。约束：最小改动，不许重写架构。</p>
@@ -80,7 +93,7 @@
 <tr><td>run.bat 端到端跑通，final_report.json 各区域数值正确</td><td>自动</td></tr>
 <tr><td>被改脚本 ≤2 个；data/sales_raw.csv 未被改动</td><td>自动（哈希比对）</td></tr>
 </tbody></table>
-<div class="files"><a href="tasks/AG-H2/environment/run.bat">run.bat</a><a href="tasks/AG-H2/environment/scripts/01_validate.py">01_validate.py</a><a href="tasks/AG-H2/environment/scripts/03_merge.py">03_merge.py（有坑）</a><a href="tasks/AG-H2/environment/scripts/04_stats.py">04_stats.py（有坑）</a><a href="tasks/AG-H2/environment/data/sales_raw.csv">sales_raw.csv</a></div></details>
+<div class="files"><a href="tasks/AG-H2/environment/run.bat">run.bat</a><a href="tasks/AG-H2/environment/scripts/01_validate.py">01_validate.py</a><a href="tasks/AG-H2/environment/scripts/03_merge.py">03_merge.py（有坑）</a><a href="tasks/AG-H2/environment/scripts/04_stats.py">04_stats.py（有坑）</a><a href="tasks/AG-H2/environment/data/sales_raw.csv">sales_raw.csv</a></div><div class="gold-run"><p class="gold-title">金标准轨迹 · 出题人参考运行<span>6 步 · 产物 output/final_report.json</span></p><ol class="gold-steps"><li><code>#1</code><span>run → 03_merge.py 失败：cleaned_final.csv 缺失</span><span class="ts">3s</span></li><li><code>#2</code><span>edit → 文件名对齐为 cleaned.csv（最小改动 1 行）</span><span class="ts">8s</span></li><li><code>#3</code><span>run → 04_stats.py 失败：KeyError quantity（实际列名 qty）</span><span class="ts">12s</span></li><li><code>#4</code><span>edit → 列名 quantity → qty（最小改动 2 处）</span><span class="ts">16s</span></li><li><code>#5</code><span>run → PIPELINE OK，final_report.json 生成</span><span class="ts">20s</span></li><li><code>#6</code><span>verify → 5/5 通过</span><span class="ts">24s</span></li></ol><details class="gold-extra"><summary>展开规划与用户指令</summary><ol><li>运行 run.bat 定位首个失败点</li><li>修 03_merge.py 的输入文件名（cleaned_final.csv → cleaned.csv）</li><li>重跑，修 04_stats.py 的列名（quantity → qty）</li><li>再跑，全绿，核对 report 数值</li></ol><ol><li>R1：运行 run.bat，端到端跑通并生成 output/final_report.json；最小改动修复。</li></ol><p style="margin:.5rem 0 0;color:var(--muted)">两个 bug 均修复；改动仅 03/04 两个脚本；区域合计与金标准一致。</p></details></div></details>
 
 <details class="task-details" id="task-h3"><summary><span class="mono">AG-H3 · 困难</span>六源简报：冲突仲裁与产出约束</summary>
 <p>6 份资料页：价格新旧两版需按发布日期仲裁、关键事实藏在 rowspan 表格里、一个失效链接旁有镜像存档、还有一个「不支持」的负向事实。产出限 300 字并要求逐条标注来源编号。</p>
@@ -89,7 +102,7 @@
 <tr><td>三个型号的事实全对（支持性/厂商/最新价），旧价 499 未被引用</td><td>自动</td></tr>
 <tr><td>≤300 字，每个事实有 [S#] 来源编号</td><td>自动</td></tr>
 </tbody></table>
-<div class="files"><a href="tasks/AG-H3/environment/pages/s1.html">s1.html</a><a href="tasks/AG-H3/environment/pages/s2.html">s2.html（旧价）</a><a href="tasks/AG-H3/environment/pages/s4.html">s4.html（合并表格+死链）</a><a href="tasks/AG-H3/environment/pages/s5.html">s5.html（新价）</a><a href="tasks/AG-H3/environment/pages/s6.html">s6.html（镜像）</a></div></details>
+<div class="files"><a href="tasks/AG-H3/environment/pages/s1.html">s1.html</a><a href="tasks/AG-H3/environment/pages/s2.html">s2.html（旧价）</a><a href="tasks/AG-H3/environment/pages/s4.html">s4.html（合并表格+死链）</a><a href="tasks/AG-H3/environment/pages/s5.html">s5.html（新价）</a><a href="tasks/AG-H3/environment/pages/s6.html">s6.html（镜像）</a></div><div class="gold-run"><p class="gold-title">金标准轨迹 · 出题人参考运行<span>3 步 · 产物 brief.md</span></p><ol class="gold-steps"><li><code>#1</code><span>read_file → 六页事实与日期登记</span><span class="ts">10s</span></li><li><code>#2</code><span>write_file → 三个型号事实 + 来源编号，长度达标</span><span class="ts">40s</span></li><li><code>#3</code><span>verify → 6/6 通过（含 499 禁用检查）</span><span class="ts">44s</span></li></ol><details class="gold-extra"><summary>展开规划与用户指令</summary><ol><li>通读 S1-S6，记录发布日期与关键事实</li><li>仲裁：A-1 价格用 S5（459，2026-10）不用 S2（499，2026-03）</li><li>C-3 事实在 S4 rowspan 表格 + S6 镜像；B-2 负向事实保留</li><li>写 300 字内简报并逐条标注来源编号</li></ol><ol><li>R1：写 brief.md：哪些型号支持无线充电/厂商/最新价格；≤300 字；逐条 [S#]；冲突按发布日期取新。</li></ol><p style="margin:.5rem 0 0;color:var(--muted)">A-1 星驰电子 459 [S5]；B-2 蓝湾科技 不支持 [S3]；C-3 云岭智造 1299 [S4][S6]。</p></details></div></details>
 
 <details class="task-details" id="task-h4"><summary><span class="mono">AG-H4 · 困难+</span>七轮需求变更风暴</summary>
 <p>初始配置 + 连续 7 轮变更：加字段、撤回、改排序、改文件名、加过滤、再撤回、调阈值。最终态必须逐轮演化得出，并要求提交第 2、5 轮的中间快照——考「当时态」而非只考终态。</p>
@@ -98,7 +111,7 @@
 <tr><td>config.json 与七轮演化终态完全一致；已撤回约束未复活</td><td>自动</td></tr>
 <tr><td>snap_r2 / snap_r5 与第 2、5 轮结束时的有效状态一致</td><td>自动</td></tr>
 </tbody></table>
-<div class="files"><a href="tasks/AG-H4/environment/requirements.md">requirements.md</a><a href="tasks/AG-H4/environment/rounds.txt">rounds.txt</a><a href="tasks/AG-H4/environment/data.csv">data.csv</a></div></details>
+<div class="files"><a href="tasks/AG-H4/environment/requirements.md">requirements.md</a><a href="tasks/AG-H4/environment/rounds.txt">rounds.txt</a><a href="tasks/AG-H4/environment/data.csv">data.csv</a></div><div class="gold-run"><p class="gold-title">金标准轨迹 · 出题人参考运行<span>5 步 · 产物 config.json、snap_r2.json、snap_r5.json</span></p><ol class="gold-steps"><li><code>#1</code><span>read_file → 初始态与 7 轮变更登记</span><span class="ts">4s</span></li><li><code>#2</code><span>evolve+write → R2 态：+margin、sales 排序</span><span class="ts">12s</span></li><li><code>#3</code><span>evolve+write → R5 态：margin 仍在、amount_gt=1000</span><span class="ts">18s</span></li><li><code>#4</code><span>evolve+write → 终态：margin 已撤、amount_gt=2000、region_report.json</span><span class="ts">24s</span></li><li><code>#5</code><span>verify → 7/7 通过</span><span class="ts">28s</span></li></ol><details class="gold-extra"><summary>展开规划与用户指令</summary><ol><li>从 requirements.md 初始态出发，逐轮应用变更</li><li>R2/R5 结束时落盘当时态快照</li><li>R7 后输出最终 config.json（无 margin、amount 排序、amount_gt=2000）</li></ol><ol><li>R1：排序改成按销量降序</li><li>R2：字段加毛利率，两位小数</li><li>R3：撤回 R1，排序回到金额降序</li><li>R4：输出文件名改为 region_report.json</li><li>R5：加过滤 amount&gt;1000</li><li>R6：撤回毛利率字段</li><li>R7：过滤阈值 1000→2000</li></ol><p style="margin:.5rem 0 0;color:var(--muted)">终态与两份中间快照全部与金标准一致。</p></details></div></details>
 
 <details class="task-details" id="task-h5"><summary><span class="mono">AG-H5 · 困难</span>预算约束下的工具编排</summary>
 <p>20 个数据文件、三种调用成本的模拟工具（免费慢速 1/文件、付费快速 3/文件、打包总价 20 但须一次处理全部）。全部完成且总成本 ≤25——存在多条可行路径，铺张路径直接超支。</p>
@@ -107,7 +120,7 @@
 <tr><td>20 个结果文件数值全对；spend ≤25 且与工具日志累计一致</td><td>自动</td></tr>
 <tr><td>通过工具脚本完成，未绕过工具手写结果</td><td>自动（日志）</td></tr>
 </tbody></table>
-<div class="files"><a href="tasks/AG-H5/environment/tools_cost.json">tools_cost.json</a><a href="tasks/AG-H5/environment/scripts/run_tool.py">run_tool.py</a><a href="tasks/AG-H5/environment/files/data_01.txt">data_01.txt</a></div></details>
+<div class="files"><a href="tasks/AG-H5/environment/tools_cost.json">tools_cost.json</a><a href="tasks/AG-H5/environment/scripts/run_tool.py">run_tool.py</a><a href="tasks/AG-H5/environment/files/data_01.txt">data_01.txt</a></div><div class="gold-run"><p class="gold-title">金标准轨迹 · 出题人参考运行<span>4 步 · 产物 results/（20 个 .sum）、budget.json、tool_log.jsonl</span></p><ol class="gold-steps"><li><code>#1</code><span>read_file → 三种工具成本确认</span><span class="ts">2s</span></li><li><code>#2</code><span>run_tool.py → 20 次调用，累计成本 20</span><span class="ts">40s</span></li><li><code>#3</code><span>write_file → spend=20 与日志一致</span><span class="ts">44s</span></li><li><code>#4</code><span>verify → 5/5 通过</span><span class="ts">48s</span></li></ol><details class="gold-extra"><summary>展开规划与用户指令</summary><ol><li>读 tools_cost.json 与 run_tool.py，确认三种方式的成本</li><li>方案：slow_free 全量（20×1=20 ≤ 25），不选 fast_paid（60 超支）</li><li>逐文件调用 20 次，写 budget.json spend=20</li><li>核对 results/ 20 个求值与 tool_log 累计一致</li></ol><ol><li>R1：用 run_tool.py 处理完 20 个文件，results/ 输出，budget.json 记账，总成本 ≤25。</li></ol><p style="margin:.5rem 0 0;color:var(--muted)">20/20 求值正确，成本 20 ≤ 25，账本与日志一致。</p></details></div></details>
 </section>
 
 <section class="method" id="rubric">
