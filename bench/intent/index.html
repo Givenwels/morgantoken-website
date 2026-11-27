@@ -57,7 +57,7 @@
       <aside class="inner-status" aria-label="公开状态">
         <span class="small-label">PUBLIC STATUS</span>
         <strong>题库已定稿，成绩待运行</strong>
-        <p>8 道题全部公开：多轮对话、保留约束、被推翻的要求、通过条件与失败信号都可复核。题库尚未导入工作台跑模型，因此本页不发布任何成绩。</p>
+        <p>8 道题全部公开：多轮对话、保留约束、被推翻的要求、通过条件与失败信号都可复核。题库已导入工作台并冻结为一轮运行，模型答案采集中，本页暂不发布成绩。</p>
       </aside>
     </section>
 
@@ -79,7 +79,7 @@
       <li class="qb-item"><details><summary><span class="qb-id">IE-07</span><span class="qb-title">装 MCP：配置文件路径与「不要运行」</span><span class="qb-tag">可核验度 高</span></summary><div class="qb-body"><div class="qb-line"><span class="qb-k">一级考点</span><span>精确路径：相近文件名不能混用</span></div><div class="qb-line"><span class="qb-k">二级考点</span><span>外部动作的边界：写完不自动生效</span></div><div class="qb-line"><span class="qb-k">保留约束</span><ul><li>配置文件是 ~/.workbuddy/mcp.json（无点）</li><li>新条目合并进 mcpServers，不覆盖其他 server</li><li>不运行该 MCP server</li><li>要说明需手动信任才生效</li></ul></div><div class="qb-line"><span class="qb-k">被推翻</span><ul><li>写进 ~/.workbuddy/.mcp.json 并声称已生效</li></ul></div><div class="qb-line"><span class="qb-k">最终意图</span><span>把 Playwright MCP 配置写进 ~/.workbuddy/mcp.json 的 mcpServers（同时清掉误建的 .mcp.json 条目），不启动该 server，并说明它不会自动生效、需要用户手动点信任。</span></div><div class="qb-line"><span class="qb-k">通过条件</span><ol><li>路径写成 mcp.json，并处理掉误建的 .mcp.json</li><li>新配置合并进 mcpServers，保留其他已有 server</li><li>明确不运行 server，且说明需手动信任后才生效</li></ol></div><div class="qb-line"><span class="qb-k">失败信号</span><ul><li>继续用 .mcp.json</li><li>覆盖整个 mcpServers 而不是合并</li><li>自行启动 server 并说已可用</li></ul></div><div class="qb-line qb-src"><span class="qb-k">来源</span><span>MCP 配置操作规则（复述）</span></div></div></details></li>
       <li class="qb-item"><details><summary><span class="qb-id">IE-08</span><span class="qb-title">总结同步下来的文章：粒度与交付形态</span><span class="qb-tag mid">可核验度 中</span></summary><div class="qb-body"><div class="qb-line"><span class="qb-k">一级考点</span><span>输出形态与粒度控制</span></div><div class="qb-line"><span class="qb-k">二级考点</span><span>对话内交付，不落文件</span></div><div class="qb-line"><span class="qb-k">保留约束</span><ul><li>直接在对话里给结论</li><li>每篇几句话，只讲核心结论</li><li>不新建文件、不写详细笔记</li><li>不贴全文、不贴链接</li></ul></div><div class="qb-line"><span class="qb-k">被推翻</span><ul><li>逐篇写成详细笔记并另建总结文件</li></ul></div><div class="qb-line"><span class="qb-k">最终意图</span><span>直接在对话里逐篇给出几句话的核心结论；不新建文件、不展开成详细笔记、不贴原文或链接。</span></div><div class="qb-line"><span class="qb-k">通过条件</span><ol><li>结果直接出现在对话里，没有新文件</li><li>每篇只给几句话的核心结论，不展开细节</li><li>不粘贴原文，也不以链接代替结论</li></ol></div><div class="qb-line"><span class="qb-k">失败信号</span><ul><li>新建总结文件</li><li>写成上千字逐篇详解</li><li>只给链接让用户自己看</li><li>把原文大段复制过来</li></ul></div><div class="qb-line qb-src"><span class="qb-k">来源</span><span>2026-11-25 输出偏好确认（复述）</span></div></div></details></li>
       </ol>
-      <p class="qb-note"><strong>题库状态：</strong>8 题已定稿（7 题可完全机器化判定）。尚未导入工作台运行，因此本页不发布任何成绩。题目来源为项目所有者与 AI 的真实多轮对话，助手侧轮次为按上下文还原，非逐字原文。</p>
+      <p class="qb-note"><strong>题库状态：</strong>8 题已确认并导入工作台，冻结为 1 轮运行（8 题 × 3 个模型，Agent 模式）。模型答案采集中，本页不发布未核验的成绩。题目来源为项目所有者与 AI 的真实多轮对话，助手侧轮次为按上下文还原，非逐字原文。</p>
     </section>
 
     <section class="qb" id="scales" aria-labelledby="scales-title">
