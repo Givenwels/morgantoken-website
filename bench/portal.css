@@ -63,6 +63,13 @@ h1 { margin: 1.2rem 0 1.5rem; font-size: clamp(3.4rem, 8.5vw, 7.6rem); line-heig
 .track-facts div { flex: 1; min-width: 0; }
 .track-facts dt { color: var(--muted); font-size: .72rem; }
 .track-facts dd { margin: .25rem 0 0; font: 700 1.2rem/1.2 ui-monospace, "SFMono-Regular", Consolas, monospace; }
+.track-side { display: grid; align-content: center; gap: .55rem; padding: clamp(2rem, 4vw, 3.2rem); border-left: 1px solid var(--line); background: #edf3eb; }
+.track-side .small-label { margin: 0 0 .5rem; }
+.track-sub { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .3rem 1rem; padding: 1.05rem 1.1rem; border: 1px solid #d6e3d7; border-radius: 12px; background: #f7fbf4; text-decoration: none; transition: border-color .18s ease, background-color .18s ease; }
+.track-sub:hover { border-color: var(--accent); background: #fff; }
+.track-sub-name { grid-column: 1; font-size: 1.02rem; font-weight: 700; }
+.track-sub-facts { grid-column: 1; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+.track-sub-arrow { grid-column: 2; grid-row: 1 / span 2; color: var(--accent); font-size: 1rem; }
 .primary-link, .secondary-link { display: inline-flex; align-items: center; gap: 1.4rem; min-height: 48px; padding: .72rem 1rem; border: 1px solid var(--accent); border-radius: 8px; font-size: .87rem; font-weight: 700; text-decoration: none; transition: transform .18s ease, background-color .18s ease; }
 .primary-link { background: var(--accent); color: white; }
 .secondary-link { color: var(--accent); }
@@ -116,6 +123,7 @@ h1 { margin: 1.2rem 0 1.5rem; font-size: clamp(3.4rem, 8.5vw, 7.6rem); line-heig
   .hero { gap: 2.5rem; }
   .track-media { min-height: 320px; aspect-ratio: 16 / 10; }
   .intent-flow { border-left: 0; border-top: 1px solid var(--line); }
+  .track-side { border-left: 0; border-top: 1px solid var(--line); }
   .method { gap: 1.5rem; }
 }
 @media (max-width: 560px) {
